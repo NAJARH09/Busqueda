@@ -731,18 +731,12 @@
         const precioDistribuidor =
             document.getElementById("p-distribuidor")?.innerText || "";
 
-        const texto = `Hola.
 
-Producto: ${descripcion}
 
 Código: ${codigo}
-
 💰 Precio Unitario: ${precioU}
 📦 Precio Caja (${cantidadC} unidades): ${precioC}
-🤝 Precio Distribuidor: ${precioDistribuidor}
-
-Quedo atento a cualquier consulta.`;
-
+🤝 Precio Distribuidor(${cantidadC} unidades): ${precioDistribuidor}
         const boton = document.querySelector(".copy-button");
 
         navigator.clipboard.writeText(texto).then(() => {
