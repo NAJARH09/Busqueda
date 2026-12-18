@@ -713,52 +713,42 @@
 
     function copiarProducto() {
 
-        const codigo =
-            document.getElementById("p-codigo")?.innerText || "";
+    const codigo =
+        document.getElementById("p-codigo")?.innerText || "";
 
-        const descripcion =
-            document.getElementById("p-desc")?.innerText || "";
+    const precioU =
+        document.getElementById("p-preciou")?.innerText || "";
 
-        const precioU =
-            document.getElementById("p-preciou")?.innerText || "";
+    const precioC =
+        document.getElementById("p-precioc")?.innerText || "";
 
-        const precioC =
-            document.getElementById("p-precioc")?.innerText || "";
+    const cantidadC =
+        document.getElementById("p-cantc")?.innerText || "";
 
-        const cantidadC =
-            document.getElementById("p-cantc")?.innerText || "";
+    const precioDistribuidor =
+        document.getElementById("p-distribuidor")?.innerText || "";
 
-        const precioDistribuidor =
-            document.getElementById("p-distribuidor")?.innerText || "";
-
-
-
-Código: ${codigo}
+    const texto = `Código: ${codigo}
 💰 Precio Unitario: ${precioU}
 📦 Precio Caja (${cantidadC} unidades): ${precioC}
-🤝 Precio Distribuidor(${cantidadC} unidades): ${precioDistribuidor}
-        const boton = document.querySelector(".copy-button");
+🤝 Precio Distribuidor (${cantidadC} unidades): ${precioDistribuidor}`;
 
-        navigator.clipboard.writeText(texto).then(() => {
+    const boton = document.querySelector(".copy-button");
 
-            boton.textContent = "✓ Copiado";
-            boton.classList.add("copied");
+    navigator.clipboard.writeText(texto).then(() => {
 
-            setTimeout(() => {
+        boton.textContent = "✓ Copiado";
+        boton.classList.add("copied");
 
-                boton.textContent = "📋 Copiar respuesta";
-                boton.classList.remove("copied");
+        setTimeout(() => {
+            boton.textContent = "📋 Copiar respuesta";
+            boton.classList.remove("copied");
+        }, 1800);
 
-            }, 1800);
-
-        }).catch(() => {
-
-            alert("No se pudo copiar el texto.");
-
-        });
-
-    }
-
+    }).catch(() => {
+        alert("No se pudo copiar el texto.");
+    });
+}
 
     // =====================================
     // MODAL DE IMPORTACIÓN
