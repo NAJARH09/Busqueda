@@ -1,85 +1,654 @@
+
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Buscador de Productos</title>
+
+    <title>KUSA | Buscador de Productos</title>
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-    <style>
-        :root{--primary:#2563eb;--hover:#1d4ed8;--bg:#f8fafc;--border:#e2e8f0;--text:#1e293b;--muted:#64748b;}
-        body{font-family:Inter,sans-serif;background:var(--bg);margin:0;padding:40px}
-        .container{max-width:850px;margin:auto}
-        .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
-        .btn{background:var(--primary);color:#fff;padding:10px 18px;border:none;border-radius:8px;cursor:pointer;text-decoration:none}
-        .btn.green{background:#16a34a}
-        .search-form{display:flex;gap:10px}
-        .search-input{flex:1;padding:12px;border:1px solid var(--border);border-radius:8px}
-        .card{margin-top:20px;background:#fff;border:1px solid var(--border);border-radius:12px;padding:20px}
-        .info-group{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee}
-        .info-group:last-child{border-bottom:none}
-        .copy-button{margin-top:15px}
-        .suggestions{background:#fff;border:1px solid var(--border);border-radius:8px;margin-top:4px}
-        .suggestion-item{padding:10px;cursor:pointer}
-        .suggestion-item:hover{background:#eef4ff}
-        .modal{display:none;position:fixed;left:0;top:0;width:100%;height:100%;background:rgba(0,0,0,.45)}
-        .modal-content{background:#fff;width:420px;margin:10% auto;padding:20px;border-radius:10px}
-        .product-image{
-    margin-top:20px;
-    text-align:center;
-}
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+          rel="stylesheet">
 
-.product-image img{
-    max-width:100%;
-    height:auto;
-    border:1px solid var(--border);
-    border-radius:8px;
-}
+    <style>
+        :root {
+            --primary: #238636;
+            --primary-dark: #196c2e;
+            --primary-light: #eaf6ed;
+
+            --background: #f7f8f7;
+            --surface: #ffffff;
+
+            --border: #e5e9e5;
+
+            --text: #202820;
+            --muted: #778077;
+
+            --radius: 14px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 40px 20px;
+            font-family: 'Inter', sans-serif;
+            background: var(--background);
+            color: var(--text);
+        }
+
+        button,
+        input {
+            font: inherit;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+        }
+
+        /* ENCABEZADO */
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 42px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            background: var(--primary-light);
+            color: var(--primary);
+            font-size: 23px;
+            font-weight: 700;
+        }
+
+        .brand h1 {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .brand p {
+            margin: 4px 0 0;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        /* BOTONES */
+
+        .btn {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+
+            padding: 11px 17px;
+
+            border: 1px solid transparent;
+            border-radius: 9px;
+
+            background: var(--primary);
+            color: white;
+
+            font-size: 13px;
+            font-weight: 600;
+
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: var(--text);
+            border-color: var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: #f2f4f2;
+            color: var(--text);
+        }
+
+        /* BUSCADOR */
+
+        .search-section {
+            margin-bottom: 28px;
+        }
+
+        .section-label {
+            margin-bottom: 10px;
+            color: var(--text);
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .search-description {
+            margin: 0 0 20px;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .search-form {
+            display: flex;
+            gap: 10px;
+        }
+
+        .search-box {
+            position: relative;
+            flex: 1;
+        }
+
+        .search-icon {
+            position: absolute;
+            top: 50%;
+            left: 16px;
+            transform: translateY(-50%);
+            color: var(--muted);
+            font-size: 18px;
+            pointer-events: none;
+        }
+
+        .search-input {
+            width: 100%;
+            height: 48px;
+            padding: 0 16px 0 45px;
+
+            border: 1px solid var(--border);
+            border-radius: 10px;
+
+            outline: none;
+            background: white;
+
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        .search-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(35, 134, 54, 0.10);
+        }
+
+        .search-button {
+            min-width: 110px;
+        }
+
+        /* SUGERENCIAS */
+
+        .suggestions {
+            display: none;
+            margin-top: 8px;
+
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+
+            overflow: hidden;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+        }
+
+        .suggestions:not(:empty) {
+            display: block;
+        }
+
+        .suggestion-item {
+            padding: 13px 16px;
+            border-bottom: 1px solid #f0f2f0;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+
+        .suggestion-item:last-child {
+            border-bottom: none;
+        }
+
+        .suggestion-item:hover,
+        .suggestion-item.selected {
+            background: var(--primary-light);
+        }
+
+        .suggestion-code {
+            display: block;
+            margin-bottom: 4px;
+            color: var(--primary);
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .suggestion-description {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        /* PRODUCTO */
+
+        .card {
+            margin-top: 30px;
+            padding: 26px;
+
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.025);
+        }
+
+        .product-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+
+            margin-bottom: 22px;
+            padding-bottom: 18px;
+
+            border-bottom: 1px solid var(--border);
+        }
+
+        .product-heading h2 {
+            margin: 0;
+            font-size: 17px;
+        }
+
+        .product-badge {
+            padding: 6px 10px;
+            border-radius: 20px;
+            background: var(--primary-light);
+            color: var(--primary-dark);
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .product-info {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .info-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+
+            min-width: 0;
+            padding: 15px;
+
+            background: #fafbfa;
+            border: 1px solid #edf0ed;
+            border-radius: 10px;
+        }
+
+        .info-group b {
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        .info-group span {
+            color: var(--text);
+            font-size: 14px;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        .info-group.highlight {
+            background: var(--primary-light);
+            border-color: #d8ebdc;
+        }
+
+        .info-group.highlight span {
+            color: var(--primary-dark);
+            font-size: 17px;
+        }
+
+        /* IMAGEN */
+
+        .product-image {
+            display: flex;
+            justify-content: center;
+            margin-top: 24px;
+            padding: 18px;
+
+            background: #fafbfa;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+        }
+
+        .product-image img {
+            max-width: 100%;
+            max-height: 320px;
+            object-fit: contain;
+            border-radius: 8px;
+        }
+
+        /* ACCIONES DEL PRODUCTO */
+
+        .product-actions {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 22px;
+        }
+
+        .copy-button.copied {
+            background: #196c2e;
+        }
+
+        /* MODAL */
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            inset: 0;
+
+            padding: 20px;
+            background: rgba(20, 30, 20, 0.45);
+            backdrop-filter: blur(3px);
+        }
+
+        .modal-content {
+            width: 100%;
+            max-width: 440px;
+
+            margin: 10vh auto;
+            padding: 26px;
+
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 15px;
+
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+        }
+
+        .modal-content h3 {
+            margin: 0 0 8px;
+            font-size: 18px;
+        }
+
+        .modal-description {
+            margin: 0 0 22px;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .file-input {
+            width: 100%;
+            padding: 13px;
+
+            background: #fafbfa;
+            border: 1px dashed #cbd5cb;
+            border-radius: 9px;
+
+            font-size: 12px;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .modal-actions button {
+            flex: 1;
+        }
+
+        /* ESTADOS DE IMPORTACIÓN */
+
+        #estadoImportacion {
+            margin-top: 16px;
+            font-size: 13px;
+        }
+
+        .estado-cargando {
+            color: #946200;
+        }
+
+        .estado-ok {
+            color: var(--primary);
+        }
+
+        .estado-error {
+            color: #dc2626;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 600px) {
+            body {
+                padding: 22px 14px;
+            }
+
+            .topbar {
+                align-items: flex-start;
+                margin-bottom: 32px;
+            }
+
+            .brand h1 {
+                font-size: 17px;
+            }
+
+            .topbar > .btn {
+                padding: 10px;
+                font-size: 11px;
+            }
+
+            .search-form {
+                flex-direction: column;
+            }
+
+            .search-button {
+                width: 100%;
+            }
+
+            .card {
+                padding: 18px;
+            }
+
+            .product-info {
+                grid-template-columns: 1fr;
+            }
+
+            .product-heading {
+                align-items: flex-start;
+            }
+
+            .modal-content {
+                margin: 15vh auto;
+                padding: 20px;
+            }
+        }
     </style>
 </head>
+
 <body>
+
 <div class="container">
-    <div class="topbar">
-        <h2>Buscador de Productos</h2>
-        <button class="btn green" onclick="document.getElementById('modalImportar').style.display='block'">📥 Importar Excel</button>
-    </div>
 
+    <!-- ENCABEZADO -->
 
-    <form action="/buscar" method="get">
+    <header class="topbar">
 
-        <div class="search-form">
+        <div class="brand">
 
-            <input
-                    class="search-input"
-                    id="buscar"
-                    type="text"
-                    name="codigo"
-                    autocomplete="off">
+            <div class="brand-icon">K</div>
 
-            <button class="btn">Buscar</button>
+            <div>
+                <h1>KUSA Productos</h1>
+                <p>Buscador de productos</p>
+            </div>
 
         </div>
 
-    </form>
+        <button
+                type="button"
+                class="btn"
+                onclick="abrirModal()">
 
-    <div id="sugerencias" class="suggestions"></div>
+            <span>＋</span>
+            Importar Excel
+
+        </button>
+
+    </header>
+
+
+    <!-- BUSCADOR -->
+
+    <section class="search-section">
+
+        <div class="section-label">
+            Buscar producto
+        </div>
+
+        <p class="search-description">
+            Ingresa el código o la descripción del producto.
+        </p>
+
+        <form action="/buscar" method="get">
+
+            <div class="search-form">
+
+                <div class="search-box">
+
+                    <span class="search-icon">⌕</span>
+
+                    <input
+                            class="search-input"
+                            id="buscar"
+                            type="text"
+                            name="codigo"
+                            placeholder="Ej. KC-3001 o nombre del producto"
+                            autocomplete="off">
+
+                </div>
+
+                <button type="submit" class="btn search-button">
+                    Buscar
+                </button>
+
+            </div>
+
+        </form>
+
+        <div id="sugerencias" class="suggestions"></div>
+
+    </section>
+
+
+    <!-- RESULTADO DEL PRODUCTO -->
+
     <div class="card" th:if="${producto!=null}">
-        <div class="info-group"><b>Código</b><span id="p-codigo" th:text="${producto.codigo}"></span></div>
-        <div class="info-group"><b>Descripción</b><span id="p-desc" th:text="${producto.descripcion}"></span></div>
-        <div class="info-group"><b>Unidad</b><span id="p-unidad" th:text="${producto.unidad}"></span></div>
-        <div class="info-group"><b>Precio Unitario</b><span id="p-preciou" th:text="${'S/ '+producto.precioUnitario}"></span></div>
-        <div class="info-group"><b>Precio Caja</b><span id="p-precioc" th:text="${'S/ '+producto.precioCaja}"></span></div>
-        <div class="info-group"><b>Cantidad Caja</b><span id="p-cantc" th:text="${producto.cantidadCaja}"></span></div>
-        <div class="info-group"><b>Precio Distribuidor</b><span id="p-distribuidor" th:text="${'S/ '+producto.precioDistribuidor}"></span></div>
+
+        <div class="product-heading">
+
+            <h2>Información del producto</h2>
+
+            <span class="product-badge">
+                Producto encontrado
+            </span>
+
+        </div>
+
+        <div class="product-info">
+
+            <div class="info-group">
+                <b>Código</b>
+                <span id="p-codigo"
+                      th:text="${producto.codigo}"></span>
+            </div>
+
+            <div class="info-group">
+                <b>Unidad</b>
+                <span id="p-unidad"
+                      th:text="${producto.unidad}"></span>
+            </div>
+
+            <div class="info-group">
+                <b>Descripción</b>
+                <span id="p-desc"
+                      th:text="${producto.descripcion}"></span>
+            </div>
+
+            <div class="info-group">
+                <b>Cantidad por caja</b>
+                <span id="p-cantc"
+                      th:text="${producto.cantidadCaja}"></span>
+            </div>
+
+            <div class="info-group highlight">
+                <b>Precio unitario</b>
+                <span id="p-preciou"
+                      th:text="${'S/ '+producto.precioUnitario}"></span>
+            </div>
+
+            <div class="info-group highlight">
+                <b>Precio por caja</b>
+                <span id="p-precioc"
+                      th:text="${'S/ '+producto.precioCaja}"></span>
+            </div>
+
+            <div class="info-group highlight">
+                <b>Precio distribuidor</b>
+                <span id="p-distribuidor"
+                      th:text="${'S/ '+producto.precioDistribuidor}"></span>
+            </div>
+
+        </div>
+
+
+        <!-- IMAGEN DEL PRODUCTO -->
 
         <div class="product-image" th:if="${imagen != null}">
+
             <img
                     th:src="${imagen}"
                     th:alt="${producto.codigo}">
+
         </div>
-        <button type="button" class="btn copy-button" onclick="copiarProducto()">📋 Copiar respuesta</button>
+
+
+        <!-- COPIAR RESPUESTA -->
+
+        <div class="product-actions">
+
+            <button
+                    type="button"
+                    class="btn copy-button"
+                    onclick="copiarProducto()">
+
+                📋 Copiar respuesta
+
+            </button>
+
+        </div>
+
     </div>
+
+
+    <!-- MODAL IMPORTAR EXCEL -->
 
     <div id="modalImportar" class="modal">
 
@@ -87,264 +656,406 @@
 
             <h3>Importar Excel</h3>
 
-            <form id="formImportar" enctype="multipart/form-data">
+            <p class="modal-description">
+                Selecciona el archivo Excel que deseas importar.
+                Se admite el formato .xlsx.
+            </p>
+
+            <form
+                    id="formImportar"
+                    enctype="multipart/form-data">
 
                 <input
                         type="file"
                         id="archivo"
                         name="archivo"
                         accept=".xlsx"
+                        class="file-input"
                         required>
 
-                <br><br>
+                <div class="modal-actions">
 
-                <button
-                        type="submit"
-                        class="btn green">
+                    <button
+                            type="submit"
+                            class="btn">
 
-                    📥 Importar
+                        Importar archivo
 
-                </button>
+                    </button>
 
-                <button
-                        type="button"
-                        class="btn"
-                        onclick="document.getElementById('modalImportar').style.display='none'">
+                    <button
+                            type="button"
+                            class="btn btn-secondary"
+                            onclick="cerrarModal()">
 
-                    Cerrar
+                        Cerrar
 
-                </button>
+                    </button>
+
+                </div>
 
             </form>
-
-            <br>
 
             <div id="estadoImportacion"></div>
 
         </div>
 
     </div>
+
 </div>
 
+
 <script>
+
+    // =====================================
+    // COPIAR INFORMACIÓN DEL PRODUCTO
+    // =====================================
+
     function copiarProducto() {
 
-    const codigo = document.getElementById("p-codigo")?.innerText || "";
-    const precioU = document.getElementById("p-preciou")?.innerText || "";
-    const precioC = document.getElementById("p-precioc")?.innerText || "";
-    const cantidadC = document.getElementById("p-cantc")?.innerText || "";
-    const precioDistribuidor = document.getElementById("p-distribuidor")?.innerText || "";
+        const codigo =
+            document.getElementById("p-codigo")?.innerText || "";
 
-    const texto = `${codigo}
+        const descripcion =
+            document.getElementById("p-desc")?.innerText || "";
+
+        const precioU =
+            document.getElementById("p-preciou")?.innerText || "";
+
+        const precioC =
+            document.getElementById("p-precioc")?.innerText || "";
+
+        const cantidadC =
+            document.getElementById("p-cantc")?.innerText || "";
+
+        const precioDistribuidor =
+            document.getElementById("p-distribuidor")?.innerText || "";
+
+        const texto = `Hola.
+
+Producto: ${descripcion}
+
+Código: ${codigo}
+
 💰 Precio Unitario: ${precioU}
 📦 Precio Caja (${cantidadC} unidades): ${precioC}
-🤝 Precio Distribuidor(${cantidadC} unidades): ${precioDistribuidor}`;
+🤝 Precio Distribuidor: ${precioDistribuidor}
 
-    navigator.clipboard.writeText(texto).then(() => {
+Quedo atento a cualquier consulta.`;
 
         const boton = document.querySelector(".copy-button");
 
-        boton.innerHTML = "✅ Copiado";
-        boton.classList.add("copied");
+        navigator.clipboard.writeText(texto).then(() => {
 
-        setTimeout(() => {
+            boton.textContent = "✓ Copiado";
+            boton.classList.add("copied");
 
-            boton.innerHTML = "📋 Copiar respuesta";
-            boton.classList.remove("copied");
+            setTimeout(() => {
 
-        }, 1800);
+                boton.textContent = "📋 Copiar respuesta";
+                boton.classList.remove("copied");
 
-    });
+            }, 1800);
 
-}
-    const formImportar = document.getElementById("formImportar");
+        }).catch(() => {
 
-formImportar.addEventListener("submit", async function(e){
-
-    e.preventDefault();
-
-    const estado = document.getElementById("estadoImportacion");
-
-    estado.className = "estado-cargando";
-    estado.innerHTML = "⏳ Importando Excel...";
-
-    const datos = new FormData(this);
-
-    try{
-
-        const response = await fetch("/importar",{
-
-            method:"POST",
-
-            body:datos
+            alert("No se pudo copiar el texto.");
 
         });
 
-        const mensaje = await response.text();
+    }
 
-        if(mensaje === "OK"){
 
-            estado.className = "estado-ok";
-            estado.innerHTML = "✅ Excel importado correctamente.";
+    // =====================================
+    // MODAL DE IMPORTACIÓN
+    // =====================================
 
-            setTimeout(function(){
+    const modal = document.getElementById("modalImportar");
 
-                document.getElementById("modalImportar").style.display="none";
+    function abrirModal() {
+        modal.style.display = "block";
+    }
 
-                estado.innerHTML="";
+    function cerrarModal() {
+        modal.style.display = "none";
+    }
 
-                formImportar.reset();
+    modal.addEventListener("click", function(e) {
 
-            },1500);
-
-        }else{
-
-            estado.className="estado-error";
-
-            estado.innerHTML="❌ Error al importar.";
-
+        if (e.target === modal) {
+            cerrarModal();
         }
 
-    }catch(e){
+    });
 
-        estado.className="estado-error";
 
-        estado.innerHTML="❌ Error al importar.";
+    // =====================================
+    // IMPORTAR EXCEL
+    // =====================================
 
-    }
+    const formImportar =
+        document.getElementById("formImportar");
 
-});
-
-const buscador = document.getElementById("buscar");
-const sugerencias = document.getElementById("sugerencias");
-
-let indiceSeleccionado = -1;
-
-buscador.addEventListener("keyup", function (e) {
-
-    const texto = this.value.trim();
-
-    // Flecha abajo
-    if (e.key === "ArrowDown") {
-        e.preventDefault();
-        moverSeleccion(1);
-        return;
-    }
-
-    // Flecha arriba
-    if (e.key === "ArrowUp") {
-        e.preventDefault();
-        moverSeleccion(-1);
-        return;
-    }
-
-    // Enter
-    if (e.key === "Enter") {
+    formImportar.addEventListener("submit", async function(e) {
 
         e.preventDefault();
 
-        const opciones = sugerencias.querySelectorAll(".suggestion-item");
+        const estado =
+            document.getElementById("estadoImportacion");
 
-        if (indiceSeleccionado >= 0 && opciones[indiceSeleccionado]) {
+        estado.className = "estado-cargando";
+        estado.textContent = "⏳ Importando Excel...";
 
-            opciones[indiceSeleccionado].click();
+        const boton = formImportar.querySelector(
+            'button[type="submit"]'
+        );
 
-        } else if (texto.length > 0) {
+        boton.disabled = true;
 
-            // Si no hay una sugerencia seleccionada,
-            // hace la búsqueda normal
-            document.querySelector(".search-form").closest("form").submit();
-        }
+        const datos = new FormData(this);
 
-        return;
-    }
+        try {
 
-    // Escape
-    if (e.key === "Escape") {
-        sugerencias.innerHTML = "";
-        indiceSeleccionado = -1;
-        return;
-    }
+            const response = await fetch("/importar", {
 
-    // Buscar sugerencias
-    if (texto.length < 2) {
-        sugerencias.innerHTML = "";
-        indiceSeleccionado = -1;
-        return;
-    }
-
-    fetch("/api/productos?texto=" + encodeURIComponent(texto))
-        .then(response => response.json())
-        .then(datos => {
-
-            sugerencias.innerHTML = "";
-            indiceSeleccionado = -1;
-
-            datos.forEach((producto, index) => {
-
-                sugerencias.innerHTML += `
-                    <div class="suggestion-item"
-                         data-index="${index}"
-                         onclick="seleccionarProducto('${producto.codigo}')">
-
-                        <strong>${producto.codigo}</strong><br>
-                        ${producto.descripcion}
-
-                    </div>
-                `;
+                method: "POST",
+                body: datos
 
             });
 
+            const mensaje = await response.text();
+
+            if (response.ok && mensaje.trim() === "OK") {
+
+                estado.className = "estado-ok";
+                estado.textContent =
+                    "✓ Excel importado correctamente.";
+
+                setTimeout(function() {
+
+                    cerrarModal();
+
+                    estado.textContent = "";
+                    formImportar.reset();
+
+                }, 1500);
+
+            } else {
+
+                estado.className = "estado-error";
+                estado.textContent =
+                    "No se pudo importar el archivo.";
+
+            }
+
+        } catch (error) {
+
+            estado.className = "estado-error";
+            estado.textContent =
+                "Ocurrió un error al importar.";
+
+        } finally {
+
+            boton.disabled = false;
+
+        }
+
+    });
+
+
+    // =====================================
+    // AUTOCOMPLETADO DEL BUSCADOR
+    // =====================================
+
+    const buscador =
+        document.getElementById("buscar");
+
+    const sugerencias =
+        document.getElementById("sugerencias");
+
+    let indiceSeleccionado = -1;
+
+
+    buscador.addEventListener("keyup", function(e) {
+
+        const texto = this.value.trim();
+
+        // Navegación con flechas
+
+        if (e.key === "ArrowDown") {
+
+            e.preventDefault();
+            moverSeleccion(1);
+            return;
+
+        }
+
+        if (e.key === "ArrowUp") {
+
+            e.preventDefault();
+            moverSeleccion(-1);
+            return;
+
+        }
+
+
+        // Selección con Enter
+
+        if (e.key === "Enter") {
+
+            const opciones =
+                sugerencias.querySelectorAll(".suggestion-item");
+
+            if (
+                indiceSeleccionado >= 0 &&
+                opciones[indiceSeleccionado]
+            ) {
+
+                e.preventDefault();
+                opciones[indiceSeleccionado].click();
+
+            }
+
+            return;
+
+        }
+
+
+        // Cerrar sugerencias con Escape
+
+        if (e.key === "Escape") {
+
+            sugerencias.innerHTML = "";
+            indiceSeleccionado = -1;
+            return;
+
+        }
+
+
+        // No buscar si hay menos de 2 caracteres
+
+        if (texto.length < 2) {
+
+            sugerencias.innerHTML = "";
+            indiceSeleccionado = -1;
+            return;
+
+        }
+
+
+        // Consultar productos
+
+        fetch("/api/productos?texto=" + encodeURIComponent(texto))
+
+            .then(response => {
+
+                if (!response.ok) {
+                    throw new Error("Error al consultar productos");
+                }
+
+                return response.json();
+
+            })
+
+            .then(datos => {
+
+                sugerencias.innerHTML = "";
+                indiceSeleccionado = -1;
+
+                datos.forEach((producto, index) => {
+
+                    const item = document.createElement("div");
+
+                    item.className = "suggestion-item";
+                    item.dataset.index = index;
+
+                    const codigo = document.createElement("span");
+
+                    codigo.className = "suggestion-code";
+                    codigo.textContent = producto.codigo;
+
+                    const descripcion = document.createElement("span");
+
+                    descripcion.className = "suggestion-description";
+                    descripcion.textContent = producto.descripcion;
+
+                    item.appendChild(codigo);
+                    item.appendChild(descripcion);
+
+                    item.addEventListener("click", function() {
+
+                        seleccionarProducto(producto.codigo);
+
+                    });
+
+                    sugerencias.appendChild(item);
+
+                });
+
+            })
+
+            .catch(error => {
+
+                console.error(error);
+                sugerencias.innerHTML = "";
+
+            });
+
+    });
+
+
+    // =====================================
+    // MOVERSE ENTRE SUGERENCIAS
+    // =====================================
+
+    function moverSeleccion(direccion) {
+
+        const opciones =
+            sugerencias.querySelectorAll(".suggestion-item");
+
+        if (opciones.length === 0) {
+            return;
+        }
+
+        opciones.forEach(opcion => {
+
+            opcion.classList.remove("selected");
+
         });
 
-});
+        indiceSeleccionado += direccion;
 
+        if (indiceSeleccionado >= opciones.length) {
+            indiceSeleccionado = 0;
+        }
 
-function moverSeleccion(direccion) {
+        if (indiceSeleccionado < 0) {
+            indiceSeleccionado = opciones.length - 1;
+        }
 
-    const opciones = sugerencias.querySelectorAll(".suggestion-item");
+        const opcionActual = opciones[indiceSeleccionado];
 
-    if (opciones.length === 0) {
-        return;
+        opcionActual.classList.add("selected");
+
+        opcionActual.scrollIntoView({
+            block: "nearest"
+        });
+
     }
 
-    // Quitar selección anterior
-    opciones.forEach(opcion => {
-        opcion.style.background = "";
-    });
 
-    // Mover índice
-    indiceSeleccionado += direccion;
+    // =====================================
+    // SELECCIONAR PRODUCTO
+    // =====================================
 
-    // Si llega al final, vuelve al primero
-    if (indiceSeleccionado >= opciones.length) {
-        indiceSeleccionado = 0;
+    function seleccionarProducto(codigo) {
+
+        window.location.href =
+            "/buscar?codigo=" + encodeURIComponent(codigo);
+
     }
-
-    // Si sube desde el primero, va al último
-    if (indiceSeleccionado < 0) {
-        indiceSeleccionado = opciones.length - 1;
-    }
-
-    // Marcar sugerencia actual
-    opciones[indiceSeleccionado].style.background = "#eef4ff";
-
-    // Opcional: mantener visible la opción
-    opciones[indiceSeleccionado].scrollIntoView({
-        block: "nearest"
-    });
-}
-
-
-function seleccionarProducto(codigo) {
-
-    window.location.href = "/buscar?codigo=" + encodeURIComponent(codigo);
-
-}
-
-
-
 
 </script>
+
 </body>
 </html>
